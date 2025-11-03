@@ -1,3 +1,8 @@
 .DS_Store
 .venv
 .env
+artifacts/
+method/cache/
+**/.ipynb_checkpoints/
+*.tmp
+*.log
