@@ -1,0 +1,10 @@
+{
+  "thresholds": {
+    "vilification": 0.44999999999999996,
+    "extreme_language": 0.49999999999999994,
+    "stereotype": 0.5499999999999999,
+    "invalidation": 0.5499999999999999,
+    "lack_of_empathy": 0.5499999999999999,
+    "dehumanization": 0.6
+  }
+}

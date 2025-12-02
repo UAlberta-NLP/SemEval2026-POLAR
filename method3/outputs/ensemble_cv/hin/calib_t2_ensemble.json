@@ -1,0 +1,9 @@
+{
+  "thresholds": {
+    "gender/sexual": 0.6,
+    "political": 0.3,
+    "religious": 0.44999999999999996,
+    "racial/ethnic": 0.49999999999999994,
+    "other": 0.6
+  }
+}
