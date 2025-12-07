@@ -1,0 +1,273 @@
+SLIDE 2: TASK OVERVIEW — SEMEVAL 2026 TASK 9 (POLAR)
+
+SemEval 2026 Task 9 focuses on detecting polarization in online text across 22 global languages.
+The task includes three subtasks:
+
+Binary polarization detection
+
+Polarization type classification
+
+Polarization manifestation identification
+
+The dataset contains posts about elections, conflicts, migration, gender rights, and other sociopolitical topics. This topical and linguistic diversity ensures representation of authentic multilingual online discourse.
+
+Our goal is to develop a robust, generalizable system that performs well across languages and contexts. We aim to outperform organizer baselines through stronger modeling, calibration, and ensemble strategies.
+
+SLIDE 3: SUBTASK 1 — POLARIZATION DETECTION
+
+Subtask 1 is a binary classification task: each post is labeled as Polarized or Not Polarized.
+This step is foundational because Subtasks 2 and 3 rely on accurate detection of polarization.
+
+The dataset includes political hostility, dehumanizing language, biased framing, and similar polarized content.
+
+The objective is to identify subtle cues such as:
+
+Emotionally charged or extreme language
+
+References to targeted groups
+
+Ideological or partisan framing
+
+Strong performance here improves downstream tasks and enables more reliable multi-label classification.
+
+SLIDE 4: SUBTASK 2 — POLARIZATION TYPE CLASSIFICATION
+
+Subtask 2 identifies which group is targeted. It is multi-label: posts may target multiple categories simultaneously.
+
+The five categories are:
+
+Political
+
+Racial/Ethnic
+
+Religious
+
+Gender/Sexual
+
+Other
+
+This task requires detecting both the presence and the specific target of polarization. The model must interpret:
+
+Topic cues
+
+Cultural or regional references
+
+Implicit identity markers
+
+Coded or indirect expressions
+
+Accurate classification demands sensitivity to subtle, context-dependent targeting across languages.
+
+SLIDE 5: SUBTASK 3 — POLARIZATION MANIFESTATION IDENTIFICATION
+
+Subtask 3 examines how polarization is expressed in text. Labels include:
+
+Stereotyping
+
+Vilification
+
+Dehumanization
+
+Extreme language
+
+Lack of empathy
+
+Invalidation
+
+These manifestations can overlap, making the task nuanced.
+
+The model must detect:
+
+Emotional intensity and tone
+
+Figurative or symbolic expressions
+
+Sarcasm or subtle dismissive cues
+
+This requires capturing both explicit aggression and implicit hostility. Deep contextual models help differentiate fine-grained manifestations.
+
+SLIDE 6: EVALUATION METHOD
+
+Macro F1 across languages is the main evaluation metric. It:
+
+Treats each label equally
+
+Treats each language equally
+
+Reduces impact of class imbalance
+
+Subtask 1 uses accuracy, precision, recall, binary F1.
+Subtasks 2 and 3 use per-label F1, micro/macro F1, and exact match where applicable.
+
+Macro F1 is crucial due to limited data in some languages and variations in cultural context.
+
+SLIDE 7: ORGANIZER BASELINE
+
+Baseline uses bert-base-uncased for all subtasks, trained only on the English trial file.
+
+Baseline results:
+
+Subtask 1: 0.56 F1
+
+Subtask 2: 0.19 F1
+
+Subtask 3: 0.30 F1
+
+These low scores show challenges of multi-label prediction, insufficient data, and lack of multilingual modeling.
+
+SLIDE 8: LLM BASELINE (QWEN2.5-7B-INSTRUCT)
+
+We use Qwen2.5-7B-Instruct as a frozen, prompting-only classifier.
+
+Zero-shot performance (Macro F1):
+
+T1: 0.38
+
+T2: 0.06
+
+T3: 0.18
+
+5-shot performance decreases:
+
+T1: 0.38
+
+T2: 0.01
+
+T3: 0.08
+
+This highlights the limitations of prompting-only LLMs for structured multi-label tasks.
+
+SLIDE 9: METHOD 1 — SIMPLE ENSEMBLE (XLM-R + DEBERTA)
+
+Method:
+
+XLM-R handles all languages.
+
+DeBERTa handles English; non-English text is machine-translated.
+
+Average ensemble of probability outputs.
+
+Benefits:
+
+Reduces model bias
+
+Stabilizes multilingual performance
+
+Leverages strong English semantics via translation
+
+This forms a strong baseline for improved methods.
+
+SLIDE 10: METHOD 1 — RESULTS
+
+English Subtask 1 F1: approx 0.7865
+Hindi Subtask 1 F1: approx 0.791 (new contribution)
+
+Subtask 2 (Hindi):
+
+Micro F1: approx 0.70
+
+Macro F1: approx 0.63
+
+Subtask 3 (Hindi):
+
+Micro F1: approx 0.77
+
+Macro F1: approx 0.73
+
+Shows value of multilingual + English ensemble. English Subtask 2 remains weak, motivating Method 2.
+
+SLIDE 11: METHOD 2 — CROSS-VALIDATED ENSEMBLE
+
+Enhancements over Method 1:
+
+K-fold cross-validation
+
+Fold-wise training for both XLM-R and DeBERTa
+
+Out-of-fold predictions for calibration
+
+Temperature scaling + threshold tuning
+
+Final retraining + ensemble
+
+Benefits:
+
+Reduces overfitting
+
+Improves probability reliability
+
+Strong for multi-label tasks
+
+SLIDE 12: METHOD 2 — RESULTS
+
+Subtask 1:
+
+English F1: 0.76 to 0.81
+
+Hindi F1: approx 0.7379
+
+Subtask 2 (Hindi):
+
+Micro F1: > 0.83
+
+Macro F1: > 0.77
+
+Subtask 3 (Hindi):
+
+Micro F1: 0.78
+
+Macro F1: 0.76
+
+English shows modest gains; Hindi shows major improvements. Calibration reduces variance.
+
+SLIDE 13: METHOD 3 — QWEN PARAPHRASING AUGMENTATION
+
+Method:
+
+Use Qwen paraphrasing for data augmentation
+
+Generate diverse paraphrases with caching
+
+Train XLM-R + DeBERTa with cross-validation on augmented data
+
+Re-run calibration pipeline
+
+Goal: Increase stylistic and linguistic diversity to improve generalization.
+
+SLIDE 14: METHOD 3 — EXPECTED RESULTS
+
+Not finalized due to Codabench issues.
+
+Expected benefits:
+
+Better handling of paraphrased content
+
+Higher macro-F1 for Subtasks 2 and 3
+
+Reduced overfitting
+
+Stronger performance for low-resource languages like Hindi
+
+Risks:
+
+Semantic drift
+
+Noisy augmentations
+
+Overly literal rewrites
+
+Quality-filtering is needed.
+
+SLIDE 15: CONCLUSION
+
+Three approaches evaluated:
+
+Method 1: Simple ensemble; strong improvement.
+
+Method 2: Cross-validated calibrated ensemble; best overall so far.
+
+Method 3: Augmentation-based method; promising pending final results.
+
+All methods outperform organizer and LLM baselines. Pipeline uses multilingual transformers, translation, ensembling, and calibration.
+
+Focus was on English and Hindi. Future work includes expanding to Bengali, Punjabi, improving augmentation, deeper error analysis, and broader multilingual evaluation.
