@@ -1,0 +1,4 @@
+{
+  "threshold": 0.49999999999999994,
+  "note": "Threshold chosen on train using averaged calibrated probs (XLM-R + DeBERTa)."
+}
